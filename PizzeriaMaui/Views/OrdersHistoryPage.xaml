@@ -1,0 +1,42 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:PizzeriaMaui.Models"
+             x:Class="PizzeriaMaui.Views.OrdersHistoryPage"
+             Title="История заказов"
+             BackgroundColor="#F5F7FA">
+
+    <ScrollView Padding="20">
+        <VerticalStackLayout Spacing="15" MaximumWidthRequest="800" HorizontalOptions="Center">
+
+            <CollectionView x:Name="OrdersList">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Order">
+                        <Border Margin="0,5" Padding="20" StrokeShape="RoundRectangle 15" BackgroundColor="White">
+                            <VerticalStackLayout Spacing="10">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Text="{Binding OrderDate, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontAttributes="Bold" FontSize="16"/>
+                                    <Label Grid.Column="1" Text="{Binding TotalAmount, StringFormat='{0:F0} ₽'}" TextColor="Orange" FontAttributes="Bold" FontSize="18"/>
+                                </Grid>
+
+                                <Label Text="{Binding Id, StringFormat='Заказ №{0}'}" FontSize="12" TextColor="Gray"/>
+
+                                <BoxView HeightRequest="1" Color="#F0F0F0"/>
+
+                                <!-- Список пицц в этом заказе -->
+                                <Label Text="Состав заказа:" FontSize="12" FontAttributes="Bold"/>
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:CartItem">
+                                            <Label Text="{Binding Pizza.Name, StringFormat='• {0}'}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

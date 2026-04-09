@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PizzeriaMaui.ViewModels"
+             xmlns:models="clr-namespace:PizzeriaMaui.Models"
+             x:Class="PizzeriaMaui.Views.ConstructorPage"
+             x:DataType="vm:ConstructorViewModel"
+             BackgroundColor="#F0F2F5"
+             Title="Настройка заказа">
+
+    <Grid RowDefinitions="*, 100">
+
+        <!-- Область прокрутки -->
+        <ScrollView Grid.Row="0" HorizontalOptions="Fill">
+            <!-- Обертка, которая центрирует контент, но сама растянута -->
+            <Grid HorizontalOptions="Fill" Padding="0,0,0,20">
+
+                <!-- Основная белая карточка -->
+                <VerticalStackLayout Spacing="0" 
+                                     WidthRequest="700" 
+                                     HorizontalOptions="Center" 
+                                     BackgroundColor="White">
+
+                    <!-- Картинка сверху -->
+                    <Grid HeightRequest="350" HorizontalOptions="Fill">
+                        <Image Source="{Binding SelectedPizza.ImageUrl}" Aspect="AspectFill" />
+                        <BoxView VerticalOptions="End" HeightRequest="100">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="Transparent" Offset="0" />
+                                    <GradientStop Color="#99000000" Offset="1" />
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+                        <Label Text="{Binding SelectedPizza.Name}" 
+                               TextColor="White" FontSize="32" FontAttributes="Bold"
+                               VerticalOptions="End" Margin="30" />
+                    </Grid>
+
+                    <!-- Внутренние отступы контента -->
+                    <VerticalStackLayout Padding="30" Spacing="25">
+
+                        <Label Text="{Binding SelectedPizza.Description}" 
+                               FontSize="16" TextColor="#5F6368" 
+                               HorizontalTextAlignment="Center"/>
+
+                        <BoxView HeightRequest="1" Color="#EEEEEE" />
+
+                        <!-- Выбор размера -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="РАЗМЕР ПИЦЦЫ" FontSize="12" FontAttributes="Bold" TextColor="#9AA0A6" CharacterSpacing="1"/>
+                            <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#DADCE0" Padding="10,0">
+                                <Picker ItemsSource="{Binding Sizes}" 
+                                        ItemDisplayBinding="{Binding Size}"
+                                        SelectedItem="{Binding SelectedSize}"
+                                        HeightRequest="45" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Список ингредиентов -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="ДОПОЛНИТЕЛЬНЫЕ ИНГРЕДИЕНТЫ" FontSize="12" FontAttributes="Bold" TextColor="#9AA0A6" CharacterSpacing="1"/>
+
+                            <CollectionView ItemsSource="{Binding Ingredients}">
+                                <CollectionView.ItemsLayout>
+                                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                                </CollectionView.ItemsLayout>
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:Ingredient">
+                                        <Border StrokeShape="RoundRectangle 10" StrokeThickness="1" Stroke="#F1F3F4" BackgroundColor="#F8F9FA">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ConstructorViewModel}}, Path=ToggleIngredientCommand}" CommandParameter="{Binding .}"/>
+                                            </Border.GestureRecognizers>
+
+                                            <Grid ColumnDefinitions="Auto, *, Auto" Padding="15,10">
+                                                <CheckBox IsChecked="{Binding IsSelected}" Color="#FF9800" VerticalOptions="Center" InputTransparent="True"/>
+                                                <Label Grid.Column="1" Text="{Binding Name}" FontSize="16" VerticalOptions="Center" Margin="10,0" TextColor="#202124"/>
+                                                <Label Grid.Column="2" Text="{Binding Price, StringFormat='+ {0} ₽'}" FontSize="15" FontAttributes="Bold" TextColor="#E67E22" VerticalOptions="Center"/>
+                                            </Grid>
+
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="#FFF3E0" />
+                                                    <Setter Property="Stroke" Value="#FF9800" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+
+                        <!-- Количество -->
+                        <Grid ColumnDefinitions="*, Auto" Padding="0,10">
+                            <Label Text="Количество" FontSize="18" VerticalOptions="Center" FontAttributes="Bold"/>
+                            <HorizontalStackLayout Grid.Column="1" Spacing="15">
+                                <Stepper Value="{Binding Quantity}" Minimum="1" Maximum="10" VerticalOptions="Center"/>
+                                <Label Text="{Binding Quantity}" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" WidthRequest="30" HorizontalTextAlignment="Center"/>
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+
+        <!-- Нижняя панель -->
+        <Border Grid.Row="1" BackgroundColor="White" StrokeThickness="0" Padding="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="0" />
+            </Border.StrokeShape>
+
+            <Grid HorizontalOptions="Center" WidthRequest="700" ColumnDefinitions="*, *" Padding="30,10">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="ИТОГО" FontSize="11" FontAttributes="Bold" TextColor="Gray" />
+                    <Label Text="{Binding CurrentPrice, StringFormat='{0:F0} ₽'}" FontSize="28" FontAttributes="Bold" TextColor="#D32F2F" />
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1" Text="В КОРЗИНУ" 
+                        Command="{Binding AddToCartCommand}" 
+                        BackgroundColor="#FF9800" TextColor="White" 
+                        FontAttributes="Bold" FontSize="16"
+                        HeightRequest="55" CornerRadius="10" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</ContentPage>
